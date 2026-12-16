@@ -1,0 +1,8 @@
+{
+  "name": "token-saver",
+  "version": "0.1.0",
+  "description": "Saves tokens without restricting you: guards against huge whole-file reads and repeated reads, and measures savings conservatively.",
+  "author": { "name": "nikiz8485" },
+  "repository": "https://github.com/nikiz8485/token-saver",
+  "license": "MIT"
+}

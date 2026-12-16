@@ -1,0 +1,11 @@
+{
+  "name": "token-saver",
+  "owner": { "name": "nikiz8485" },
+  "plugins": [
+    {
+      "name": "token-saver",
+      "source": "./",
+      "description": "Saves tokens without restricting you: large-file and repeat-read guards plus honest, conservative savings stats."
+    }
+  ]
+}

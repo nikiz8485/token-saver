@@ -1,0 +1,9 @@
+{
+  "name": "token-saver",
+  "version": "0.1.0",
+  "description": "Claude Code plugin that saves tokens and measures the savings conservatively.",
+  "license": "MIT",
+  "private": true,
+  "scripts": { "test": "node --test test/*.test.js" },
+  "engines": { "node": ">=20" }
+}
