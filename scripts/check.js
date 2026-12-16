@@ -68,6 +68,10 @@ for (const id of enabled) {
   rows.push({ item: `plugin ${id}`, src: short(root), t: Math.ceil(chars / 4) });
 }
 
+try {
+  if (require('./lib/config').delegate()) rows.push({ item: 'token-saver delegation context', src: 'SessionStart hook', t: tok(require('./lib/delegate').TEXT) });
+} catch { /* ignore */ }
+
 const mcp = new Set();
 const cj = rj(path.join(home, '.claude.json')) || {};
 for (const n of Object.keys(cj.mcpServers || {})) mcp.add(n);
@@ -81,6 +85,6 @@ console.log(`${'item'.padEnd(w)}  ${'≈tokens'.padStart(8)}  source`);
 for (const r of rows) console.log(`${r.item.padEnd(w)}  ${String(r.t).padStart(8)}  ${r.src}`);
 console.log(`${'TOTAL'.padEnd(w)}  ${String(rows.reduce((a, r) => a + r.t, 0)).padStart(8)}`);
 console.log(`\nMCP servers: ${mcp.size ? [...mcp].join(', ') : 'none found'} (tool definitions not measurable offline)`);
-console.log('Not measured: text that plugin hooks inject at session start or per prompt.');
+console.log('Not measured: text that other plugin hooks inject at session start or per prompt.');
 const top = rows.filter((r) => r.t > 0).slice(0, 3);
 if (top.length) console.log('\nTrim first: ' + top.map((r) => `${r.item.trim()} (${r.src}, ≈${r.t})`).join('; '));

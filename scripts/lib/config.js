@@ -28,9 +28,17 @@ function level() {
   return LEVELS[l] ? l : 'normal';
 }
 
+function delegate() {
+  const e = String(process.env.TOKEN_SAVER_DELEGATE || '').toLowerCase();
+  if (['0', 'off', 'false'].includes(e)) return false;
+  if (['1', 'on', 'true'].includes(e)) return true;
+  const c = readConfig().delegate;
+  return typeof c === 'boolean' ? c : level() !== 'off';
+}
+
 const describe = (l) => {
   const v = LEVELS[l];
-  return `${l}: large-file guard ${v.large ? `> ${v.large} est. tokens` : 'off'}, repeat-read guard ${v.repeat ? 'on' : 'off'}, Bash cat guard ${v.bash ? 'on' : 'off'}`;
+  return `${l}: large-file guard ${v.large ? `> ${v.large} est. tokens` : 'off'}, repeat-read guard ${v.repeat ? 'on' : 'off'}, Bash cat guard ${v.bash ? 'on' : 'off'}, delegation ${delegate() ? 'on' : 'off'}`;
 };
 
-module.exports = { LEVELS, dataDir, readConfig, writeConfig, level, describe };
+module.exports = { LEVELS, dataDir, readConfig, writeConfig, level, delegate, describe };

@@ -4,6 +4,7 @@ A Claude Code plugin that saves tokens without restricting you, and measures the
 
 - Large-file guard: a whole-file `Read` (or `cat file`) above a size threshold is declined once, with an outline (line numbers of functions, classes, headings) so Claude can read only the ranges it needs.
 - Repeat-read guard: reading the same unchanged file range again in the same session is declined once with a short note.
+- Model routing: the expensive main model acts as lead (plans, decides, reviews) and hands implementation and searches to cheaper subagents (Sonnet, Haiku).
 - Honest numbers: every decline is logged locally, and `/token-saver:stats` shows what was saved and how it was computed.
 
 Every guard fails open (any error means the tool call proceeds) and every decline can be overridden by repeating the identical call.
@@ -25,14 +26,32 @@ Set with `/token-saver:level <name>`, the file `${CLAUDE_PLUGIN_DATA}/config.jso
 | repeat-read guard | - | on | on | on |
 | Bash `cat/less/more <file>` guard | - | off | on | on |
 
+## Model routing (delegation)
+
+On session start (main session only, not in subagents) the plugin injects this text as additional context:
+
+> token-saver model routing: You are the lead. Do planning, architecture, hard bugs and reviews yourself. Hand implementation of a settled plan, file searches, test runs and mechanical edits to subagents on cheaper models: token-saver:coder (Sonnet) to write or change code, token-saver:scout (Haiku) to find and summarize. Give each a short complete brief (goal, files, rules, report format). Use an Opus subagent only for genuinely hard parts. Read the diff of every subagent before calling the work done. Do tiny one-step changes (one line, one command) yourself.
+
+Two agents ship with the plugin:
+
+- `token-saver:coder` (model `sonnet`): implements a clearly scoped, already planned change and runs the tests named in the brief.
+- `token-saver:scout` (model `haiku`, tools Read, Grep, Glob, Bash): read-only search and summaries.
+
+Turn it off with `/token-saver:delegate off`, the config key `{"delegate":false}`, the environment variable `TOKEN_SAVER_DELEGATE=0` (which wins), or level `off` (the default follows the level). It takes effect in the next session.
+
+Cost: about 141 tokens per session for the injected text (ceil(chars / 4)), plus the name and description of the two agents (about 52 tokens). `/token-saver:check` lists both.
+
+Limit: these are instructions, and Claude decides whether to follow them. The savings from routing are not measured and not included in `/token-saver:stats`.
+
 ## Commands
 
 - `/token-saver:stats` - savings today / 7 days / all time, by kind, denies and overrides, and the share of the current session's tokens.
 - `/token-saver:check` - fixed per-session overhead (CLAUDE.md files and imports, auto memory, plugin skill/agent/command descriptions, MCP server names), sorted by estimated tokens, with the top 3 items to trim. Read-only.
 - `/token-saver:level [off|low|normal|high]` - show or set the level.
+- `/token-saver:delegate [on|off]` - show or set model routing.
 - `/token-saver:statusline` - add the savings to your status line (see below).
 
-All four are user-only (`disable-model-invocation`), so they add nothing to Claude's context.
+All five are user-only (`disable-model-invocation`), so they add nothing to Claude's context.
 
 ## How savings are counted
 

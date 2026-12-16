@@ -1,11 +1,16 @@
 {
   "name": "token-saver",
-  "owner": { "name": "nikiz8485" },
+  "owner": {
+    "name": "nikiz8485"
+  },
+  "metadata": {
+    "description": "token-saver: a Claude Code plugin that saves tokens and measures the savings conservatively."
+  },
   "plugins": [
     {
       "name": "token-saver",
       "source": "./",
-      "description": "Saves tokens without restricting you: large-file and repeat-read guards plus honest, conservative savings stats."
+      "description": "Saves tokens without restricting you: large-file and repeat-read guards, model routing (cheaper subagents do the coding), plus honest, conservative savings stats."
     }
   ]
 }
